@@ -1,4 +1,3 @@
-// Source/PluginProcessor.h
 #pragma once
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_dsp/juce_dsp.h>
@@ -17,7 +16,7 @@ public:
     juce::AudioProcessorEditor* createEditor() override;
     bool hasEditor() const override { return true; }
 
-    const juce::String getName() const override { return "LOST DISTORTION"; }
+    const juce::String getName() const override { return "LØST DISTORTION"; }
     bool acceptsMidi() const override { return false; }
     bool producesMidi() const override { return false; }
     bool isMidiEffect() const override { return false; }
@@ -43,6 +42,7 @@ private:
     std::atomic<float>* distParam = nullptr;
     std::atomic<float>* toneParam = nullptr;
     std::atomic<float>* levelParam = nullptr;
+    std::atomic<float>* bypassParam = nullptr;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(LostDistortionProcessor)
 };
