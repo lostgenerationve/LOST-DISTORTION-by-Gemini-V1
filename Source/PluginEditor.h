@@ -9,32 +9,35 @@ public:
                           float sliderPos, float rotaryStartAngle, float rotaryEndAngle,
                           juce::Slider&) override
     {
-        auto radius = (float) juce::jmin(width / 2, height / 2) - 4.0f;
-        auto centreX = (float) x + (float) width * 0.5f;
-        auto centreY = (float) y + (float) height * 0.5f;
-        auto angle = rotaryStartAngle + sliderPos * (rotaryEndAngle - rotaryStartAngle);
+        const float radius = (float) juce::jmin(width, height) * 0.5f - 4.0f;
+        const float centreX = (float) x + (float) width * 0.5f;
+        const float centreY = (float) y + (float) height * 0.5f;
+        const float angle = rotaryStartAngle + sliderPos * (rotaryEndAngle - rotaryStartAngle);
 
-        // Cuerpo negro de la perilla
+        // Cuerpo negro sólido
         g.setColour(juce::Colour(0xFF161616));
         g.fillEllipse(centreX - radius, centreY - radius, radius * 2.0f, radius * 2.0f);
-        g.setColour(juce::Colour(0xFF2A2A2A));
-        g.drawEllipse(centreX - radius, centreY - radius, radius * 2.0f, radius * 2.0f, 2.0f);
 
-        // Tapa central plateada
-        float innerRadius = radius * 0.65f;
+        // Borde sutil
+        g.setColour(juce::Colour(0xFF3A3A3A));
+        g.drawEllipse(centreX - radius, centreY - radius, radius * 2.0f, radius * 2.0f, 1.5f);
+
+        // Tapa plateada central
+        const float innerRadius = radius * 0.62f;
         g.setColour(juce::Colour(0xFFDCDCDC));
         g.fillEllipse(centreX - innerRadius, centreY - innerRadius, innerRadius * 2.0f, innerRadius * 2.0f);
 
-        // Indicador blanco que gira
+        // Indicador blanco giratorio
+        juce::Path pointer;
+        pointer.addRoundedRectangle(-2.0f, -radius + 3.0f, 4.0f, radius * 0.36f, 1.5f);
+        pointer.applyTransform(juce::AffineTransform::rotation(angle).translated(centreX, centreY));
         g.setColour(juce::Colours::white);
-        juce::Path p;
-        p.addRectangle(-1.5f, -radius, 3.0f, radius * 0.45f);
-        p.applyTransform(juce::AffineTransform::rotation(angle).translated(centreX, centreY));
-        g.fillPath(p);
+        g.fillPath(pointer);
     }
 };
 
-class LostDistortionEditor : public juce::AudioProcessorEditor
+class LostDistortionEditor : public juce::AudioProcessorEditor,
+                               private juce::Timer
 {
 public:
     explicit LostDistortionEditor(LostDistortionProcessor&);
@@ -44,18 +47,21 @@ public:
     void resized() override;
 
 private:
+    void timerCallback() override;
+
     LostDistortionProcessor& processor;
+    KnobLookAndFeel knobLookAndFeel;
 
     juce::Slider toneSlider, levelSlider, distSlider;
     juce::TextButton bypassButton;
-
-    KnobLookAndFeel knobLookAndFeel;
 
     using SliderAttachment = juce::AudioProcessorValueTreeState::SliderAttachment;
     using ButtonAttachment = juce::AudioProcessorValueTreeState::ButtonAttachment;
 
     std::unique_ptr<SliderAttachment> toneAtt, levelAtt, distAtt;
     std::unique_ptr<ButtonAttachment> bypassAtt;
+
+    bool lastActiveState = true;
 
     void setupKnob(juce::Slider& s, const juce::String& name);
 
