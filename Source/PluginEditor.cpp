@@ -53,16 +53,19 @@ void LostDistortionEditor::setupKnob(juce::Slider& s, const juce::String& name)
 
 void LostDistortionEditor::paint(juce::Graphics& g)
 {
+    const float w = (float) getWidth();
+    const float h = (float) getHeight();
+
     // Fondo blanco/gris claro limpio
     g.fillAll(juce::Colour(0xFFF3F3F3));
     g.setColour(juce::Colour(0xFFC8C8C8));
-    g.drawRect(0, 0, getWidth(), getHeight(), 3.0f);
+    g.drawRect(0.0f, 0.0f, w, h, 3.0f);
 
     // Panel superior
     g.setColour(juce::Colour(0xFFFAFAFA));
-    g.fillRect(15, 15, getWidth() - 30, 185);
+    g.fillRect(15.0f, 15.0f, w - 30.0f, 185.0f);
     g.setColour(juce::Colour(0xFFD2D2D2));
-    g.drawRect(15, 15, getWidth() - 30, 185, 2.0f);
+    g.drawRect(15.0f, 15.0f, w - 30.0f, 185.0f, 2.0f);
 
     // LED CHECK ligado al estado real de bypass
     const bool bypassOn = processor.apvts.getRawParameterValue("bypass")->load() > 0.5f;
@@ -72,7 +75,7 @@ void LostDistortionEditor::paint(juce::Graphics& g)
     g.setFont(juce::FontOptions(13.0f, juce::Font::bold));
     g.drawFittedText("CHECK", 0, 22, getWidth(), 16, juce::Justification::centred, 1);
 
-    const float ledX = (float) getWidth() * 0.5f - 8.0f;
+    const float ledX = w * 0.5f - 8.0f;
     const float ledY = 42.0f;
 
     if (effectActive)
@@ -112,7 +115,7 @@ void LostDistortionEditor::paint(juce::Graphics& g)
 
     // Footswitch negro inferior
     g.setColour(juce::Colour(0xFF151515));
-    g.fillRoundedRectangle(30.0f, 345.0f, (float) getWidth() - 60.0f, 150.0f, 12.0f);
+    g.fillRoundedRectangle(30.0f, 345.0f, w - 60.0f, 150.0f, 12.0f);
 
     g.setColour(juce::Colour(0xFF282828));
     for (int i = 0; i < 6; ++i)
@@ -120,16 +123,16 @@ void LostDistortionEditor::paint(juce::Graphics& g)
 
     // Placa LOST AUDIO abajo
     g.setColour(juce::Colour(0xFF1F1F1F));
-    g.fillRoundedRectangle(50.0f, 415.0f, (float) getWidth() - 100.0f, 40.0f, 6.0f);
+    g.fillRoundedRectangle(50.0f, 415.0f, w - 100.0f, 40.0f, 6.0f);
     g.setColour(juce::Colour(0xFF444444));
-    g.drawRoundedRectangle(50.0f, 415.0f, (float) getWidth() - 100.0f, 40.0f, 6.0f, 1.5f);
+    g.drawRoundedRectangle(50.0f, 415.0f, w - 100.0f, 40.0f, 6.0f, 1.5f);
 
     g.setColour(juce::Colour(0xFFE0E0E0));
     g.setFont(juce::FontOptions(14.0f, juce::Font::bold));
     g.drawFittedText("LOST AUDIO", 0, 420, getWidth(), 30, juce::Justification::centred, 1);
 
     // Botón metálico inferior
-    const float btnX = (float) getWidth() * 0.5f;
+    const float btnX = w * 0.5f;
     const float btnY = 472.0f;
     g.setColour(juce::Colour(0xFF777777));
     g.fillEllipse(btnX - 11.0f, btnY - 11.0f, 22.0f, 22.0f);
