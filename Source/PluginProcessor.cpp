@@ -1,4 +1,3 @@
-// Source/PluginProcessor.cpp
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 #include <cmath>
@@ -12,6 +11,7 @@ LostDistortionProcessor::LostDistortionProcessor()
     distParam = apvts.getRawParameterValue("dist");
     toneParam = apvts.getRawParameterValue("tone");
     levelParam = apvts.getRawParameterValue("level");
+    bypassParam = apvts.getRawParameterValue("bypass");
 }
 
 juce::AudioProcessorValueTreeState::ParameterLayout LostDistortionProcessor::createParams()
@@ -20,6 +20,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout LostDistortionProcessor::cre
     params.push_back(std::make_unique<juce::AudioParameterFloat>("dist", "DIST", 0.0f, 1.0f, 0.5f));
     params.push_back(std::make_unique<juce::AudioParameterFloat>("tone", "TONE", 0.0f, 1.0f, 0.5f));
     params.push_back(std::make_unique<juce::AudioParameterFloat>("level", "LEVEL", 0.0f, 1.0f, 0.7f));
+    params.push_back(std::make_unique<juce::AudioParameterBool>("bypass", "BYPASS", false));
     return { params.begin(), params.end() };
 }
 
@@ -52,6 +53,10 @@ void LostDistortionProcessor::processBlock(juce::AudioBuffer<float>& buffer, juc
 {
     juce::ScopedNoDenormals noDenormals;
 
+    const bool isBypassed = bypassParam ? (bypassParam->load() > 0.5f) : false;
+    if (isBypassed)
+        return; // Pasa la señal completamente limpia si está en BYPASS
+
     const float dist = distParam ? distParam->load() : 0.5f;
     const float tone = toneParam ? toneParam->load() : 0.5f;
     const float level = levelParam ? levelParam->load() : 0.7f;
@@ -69,10 +74,8 @@ void LostDistortionProcessor::processBlock(juce::AudioBuffer<float>& buffer, juc
         for (size_t i = 0; i < osBlock.getNumSamples(); ++i)
         {
             float x = data[i] * drive;
-            // Clipping asimétrico suave (evoca el carácter del DS-1)
-            float y = (x >= 0.0f)
-                ? std::tanh(x * 1.15f)
-                : std::tanh(x * 0.85f) * 0.92f;
+            // Clipping asimétrico estilo DS-1
+            float y = (x >= 0.0f) ? std::tanh(x * 1.15f) : std::tanh(x * 0.85f) * 0.92f;
             data[i] = y;
         }
     }
