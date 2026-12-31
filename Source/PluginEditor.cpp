@@ -44,13 +44,13 @@ void LostDistortionEditor::paint(juce::Graphics& g)
     // 1. Chasis blanco del pedal (Estética V2 Blanco y Negro)
     g.fillAll(juce::Colour(0xFFE5E5E5));
     g.setColour(juce::Colour(0xFFCCCCCC));
-    g.drawRect(0, 0, getWidth(), getHeight(), 3.0f);
+    g.drawRect(0, 0, getWidth(), getHeight(), 3);
 
     // Panel superior
     g.setColour(juce::Colour(0xFFF9F9F9));
     g.fillRect(15, 15, getWidth() - 30, 185);
     g.setColour(juce::Colour(0xFFD0D0D0));
-    g.drawRect(15, 15, getWidth() - 30, 185, 2.0f);
+    g.drawRect(15, 15, getWidth() - 30, 185, 2);
 
     // 2. LED CHECK dinámico
     const bool bypassOn = processor.apvts.getRawParameterValue("bypass")->load() > 0.5f;
